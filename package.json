@@ -9,11 +9,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "qr": "node scripts/plant-qr.mjs"
   },
   "dependencies": {
     "@cloudflare/workers-types": "^4.20260317.1",
     "astro": "^6.1.1",
     "chart.js": "^4.5.1"
+  },
+  "devDependencies": {
+    "pdfkit": "^0.21.0",
+    "qrcode": "^1.5.4"
   }
 }

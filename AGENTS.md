@@ -150,6 +150,25 @@ and currently unused.
 `public/_redirects` 301s `/popup` and `/popup/` to `/events`. Handy short
 URL for flyers, social posts and QR codes.
 
+## Native plants and seed packet QR codes
+
+`/education/native-plants` is a grid of plants. Each one opens a dialog with
+its growing instructions. The dialog follows the URL hash, so
+`/education/native-plants#cup-plant` loads with Cup Plant open.
+
+Each plant is a Markdown file in `src/content/plants/`. The filename is the
+slug, the frontmatter has `name` and `latin`, and the body is the growing
+instructions. An empty body shows a "To be added" message.
+
+**Never rename or delete a plant file whose QR code has been printed.** The
+codes on the seed packets encode `https://torontobeekeeping.ca/plants/<slug>`,
+which `public/_redirects` forwards to the dialog. If the page moves, update
+the targets in `_redirects` and keep the `/plants/*` paths.
+
+To add a plant, add its file and run `npm run qr` (Node 22, so use Docker on
+this host). It writes a PNG and SVG per plant and one labelled PDF to
+`qr-codes/`, which is gitignored.
+
 ## Caching
 
 The Worker stores GET responses in Cloudflare's Cache API with a 1-hour

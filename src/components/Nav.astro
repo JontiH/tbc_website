@@ -8,6 +8,10 @@ const links = [
   { href: "/",           label: "Home" },
   { href: "/about",      label: "About" },
   { href: "/events",     label: "Events" },
+  {
+    label: "Education",
+    children: [{ href: "/education/native-plants", label: "Native Plants" }],
+  },
   { href: "/membership", label: "Membership" },
   { href: "/members",    label: "Members Area", cta: true },
 ];
@@ -26,7 +30,23 @@ const links = [
     </button>
 
     <ul class="nav-links" id="nav-links" role="list">
-      {links.map(link => (
+      {links.map(link => link.children ? (
+        <li class="nav-group">
+          <button
+            class:list={["nav-group-toggle", { active: link.children.some(c => c.href === currentPath) }]}
+            type="button"
+            aria-expanded="false"
+          >
+            {link.label}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <ul class="nav-submenu" role="list">
+            {link.children.map(child => (
+              <li><a href={child.href} class:list={[{ active: currentPath === child.href }]}>{child.label}</a></li>
+            ))}
+          </ul>
+        </li>
+      ) : (
         <li>
           <a
             href={link.href}
@@ -49,5 +69,20 @@ const links = [
   toggle?.addEventListener("click", () => {
     const open = links?.classList.toggle("open");
     toggle.setAttribute("aria-expanded", String(open));
+  });
+
+  document.querySelectorAll<HTMLElement>(".nav-group").forEach(group => {
+    const button = group.querySelector("button")!;
+    const setOpen = (open: boolean) => button.setAttribute("aria-expanded", String(open));
+    button.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("click", event => {
+      if (!group.contains(event.target as Node)) setOpen(false);
+    });
+    group.addEventListener("keydown", event => {
+      if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        button.focus();
+      }
+    });
   });
 </script>

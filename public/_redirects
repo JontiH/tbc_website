@@ -2,3 +2,13 @@
 # Short slug for flyers/social: torontobeekeeping.ca/popup -> events page
 /popup /events 301
 /popup/ /events 301
+
+/education /education/native-plants/ 302
+/education/ /education/native-plants/ 302
+
+# Printed on seed packet QR codes (scripts/plant-qr.mjs), so /plants/* must keep
+# working. 302 so browsers don't hold on to the target if the page moves.
+/plants /education/native-plants/ 302
+/plants/ /education/native-plants/ 302
+/plants/:slug /education/native-plants/#:slug 302
+/plants/:slug/ /education/native-plants/#:slug 302

@@ -1,0 +1,220 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+
+const currentPath = "/education/native-plants";
+
+const files = import.meta.glob<any>("../../content/plants/*.md", { eager: true });
+const plants = Object.entries(files)
+  .map(([path, file]) => ({
+    slug: path.split("/").pop()!.replace(/\.md$/, ""),
+    name: file.frontmatter.name as string,
+    latin: file.frontmatter.latin as string,
+    hasInstructions: file.rawContent().trim() !== "",
+    Content: file.Content,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Base
+  title="Native Plants"
+  description="Native plants for Toronto gardens and how to grow them from seed, from the Toronto Beekeepers Collective."
+>
+  <Nav slot="nav" currentPath={currentPath} />
+
+  <div class="page-header">
+    <div class="container page-header-content">
+      <h1>Native Plants</h1>
+      <p>How to grow native plants from seed. Choose a plant to see its growing instructions.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <ul class="plant-grid" role="list">
+        {plants.map((plant) => (
+          <li>
+            <a class="plant-card" href={`#${plant.slug}`} aria-haspopup="dialog">
+              <span class="hex-accent" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21v-9" />
+                  <path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7z" />
+                  <path d="M12 15c0-3-3-5-7-5 0 4 3 5 7 5z" />
+                </svg>
+              </span>
+              <span class="plant-name">{plant.name}</span>
+              <span class="plant-latin" lang="la">{plant.latin}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {plants.map(({ slug, name, latin, hasInstructions, Content }) => (
+    <dialog class="plant-dialog" id={slug} aria-labelledby={`${slug}-title`}>
+      <div class="plant-dialog-header">
+        <div>
+          <h2 id={`${slug}-title`}>{name}</h2>
+          <p class="plant-latin" lang="la">{latin}</p>
+        </div>
+        <form method="dialog">
+          <button class="plant-dialog-close" aria-label="Close">&times;</button>
+        </form>
+      </div>
+      <div class="plant-dialog-body">
+        {hasInstructions ? <Content /> : (
+          <>
+            <h3>Growing instructions</h3>
+            <p>To be added. We are still writing the instructions for this plant, so please check back soon.</p>
+          </>
+        )}
+      </div>
+    </dialog>
+  ))}
+
+  <Footer slot="footer" />
+</Base>
+
+<script>
+  const dialogs = [...document.querySelectorAll<HTMLDialogElement>(".plant-dialog")];
+
+  function syncToHash() {
+    const slug = location.hash.slice(1);
+    for (const dialog of dialogs) {
+      if (dialog.id === slug) {
+        if (!dialog.open) dialog.showModal();
+      } else if (dialog.open) {
+        dialog.close();
+      }
+    }
+  }
+
+  for (const dialog of dialogs) {
+    dialog.addEventListener("close", () => {
+      if (location.hash === `#${dialog.id}`) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    });
+    // The dialog has no padding of its own, so a click that targets it is on the backdrop.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  window.addEventListener("hashchange", syncToHash);
+  syncToHash();
+</script>
+
+<style>
+  .plant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .plant-grid li {
+    margin: 0;
+  }
+
+  .plant-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    color: var(--charcoal);
+    transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .plant-card:hover {
+    border-color: var(--amber);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    text-decoration: none;
+  }
+  .plant-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .plant-latin {
+    margin: 0.2rem 0 0;
+    color: var(--charcoal-mid);
+    font-size: 0.92rem;
+    font-style: italic;
+    overflow-wrap: anywhere;
+  }
+
+  .plant-dialog {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-top: 5px solid var(--amber);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--charcoal);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    outline: none;
+  }
+  .plant-dialog::backdrop {
+    background: rgba(43, 43, 43, 0.6);
+  }
+  :global(html:has(.plant-dialog[open])) {
+    overflow: hidden;
+  }
+
+  .plant-dialog-header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem 1rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+  }
+  .plant-dialog-close {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--amber-light);
+    color: var(--charcoal);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .plant-dialog-close:hover {
+    background: var(--amber);
+  }
+  .plant-dialog-body {
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+  .plant-dialog-body :global(:is(h2, h3)) {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1.15rem;
+  }
+  .plant-dialog-body > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  @media (max-width: 540px) {
+    .plant-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .plant-card {
+      padding: 1rem;
+    }
+  }
+</style>

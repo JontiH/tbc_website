@@ -206,6 +206,7 @@ Full details in [AGENTS.md](AGENTS.md#local-development).
 | What | Where | How |
 |---|---|---|
 | Page copy (Home, About) | `src/pages/*.astro` | Code change, push to main |
+| Native plants and growing instructions | `src/content/plants/*.md`, one file per plant | Code change, push to main |
 | Design / colours | `src/styles/global.css` | Code change, push to main |
 | Member list | Members Google Sheet | No code change, synced nightly |
 | Hive visit data | Hive Notes Google Sheet (or submit via the form) | No code change, live within 1 hour |
